@@ -1,22 +1,6 @@
-﻿// ==============================================================================
-// ITFix Pattani - Configuration File (เนเธเนเนเธเธเนเธฒเน€เธเธทเนเธญเธกเธ•เนเธญเธ—เธฑเนเธเธซเธกเธ”เนเธ”เนเธ—เธตเนเนเธเธฅเนเธเธตเนเนเธเธฅเนเน€เธ”เธตเธขเธง)
-// ==============================================================================
-// โ ๏ธ เธเธณเน€เธ•เธทเธญเธเธเธงเธฒเธกเธเธฅเธญเธ”เธ เธฑเธขเธเนเธญเธเธญเธฑเธเนเธซเธฅเธ”เธเธถเนเธ GitHub (Public Repo):
-// เธเธฃเธธเธ“เธฒเธ•เธฑเนเธเธเนเธฒ HTTP Referrer Restriction เนเธซเน GEMINI_API_KEY เนเธ Google Cloud Console / Google AI Studio
-// เนเธ”เธขเธเธณเธเธฑเธ”เนเธ”เน€เธกเธเธ—เธตเนเธญเธเธธเธเธฒเธ• (เน€เธเนเธ https://your-site.netlify.app/* เธซเธฃเธทเธญ https://username.github.io/*)
-// เน€เธเธทเนเธญเธเนเธญเธเธเธฑเธเนเธกเนเนเธซเนเธเธนเนเธญเธทเนเธเธเธณเธเธตเธขเนเนเธเนเธเนเธซเธฃเธทเธญเธ–เธนเธ Google เธฃเธฐเธเธฑเธเธเธตเธขเนเธญเธฑเธ•เนเธเธกเธฑเธ•เธด
+// ITFix Pattani - Configuration File (GitHub Pages + Supabase)
 window.ITFIX_CONFIG = {
-  // 1. Supabase Project URL (เน€เธเนเธ "https://abcdefghijkl.supabase.co")
   SUPABASE_URL: "https://sqwxbeslnvebelswtjbs.supabase.co",
   LINE_OA_BASIC_ID: "@594mzuvc",
-
-  // 2. Supabase Publishable / Anon Key
-  SUPABASE_ANON_KEY: "sb_publishable_nUoksgWA9N7eyyi8hE_Bxw_fD31OhNh",
-
-  // 3. Google Gemini API Key (Google AI Studio - vertexai: false)
-  GEMINI_API_KEY: "",
-
-  // 4. URL เน€เธงเนเธเนเธเธ•เนเธเธฃเธดเธเน€เธกเธทเนเธญเธญเธฑเธเนเธซเธฅเธ”เธเธถเนเธ Netlify/Hosting (เน€เธงเนเธเธงเนเธฒเธเนเธงเนเธเธฐเนเธเนเนเธ”เน€เธกเธเธเธฑเธเธเธธเธเธฑเธเธญเธฑเธ•เนเธเธกเธฑเธ•เธด)
-  SITE_URL: "",
+  SUPABASE_ANON_KEY: "sb_publishable_nUoksgWA9N7eyyi8hE_Bxw_fD31OhNh"
 };
-
