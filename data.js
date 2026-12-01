@@ -619,12 +619,49 @@ window.checkSpamWithAI = async function ({ name, text, context = "รีวิ�
   return localVerdict;
 };
 
-// ==================== GEMINI AI HELPER (vertexai: false) ====================
+// ==================== GEMINI AI HELPER (via Supabase Edge Function ai-triage) ====================
 window.callGeminiTriage = async function (messages, mode = "public") {
-  const apiKey = (window.ITFIX_CONFIG?.GEMINI_API_KEY || "").trim();
-  if (!apiKey) {
-    throw new Error("ยังไม่ได้ใส่ GEMINI_API_KEY ในไฟล์ config.js");
+  const lastUserText = String(messages?.[messages.length - 1]?.text || "").trim();
+  const anonKey = (window.ITFIX_CONFIG?.SUPABASE_ANON_KEY || "").trim();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (anonKey) {
+      headers.Authorization = `Bearer ${anonKey}`;
+      headers.apikey = anonKey;
+    }
+    const res = await fetch("https://sqwxbeslnvebelswtjbs.supabase.co/functions/v1/ai-triage", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ messages, mode }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.diagnosis) return data;
+    }
+  } catch {
+    clearTimeout(timer);
   }
+  return {
+    category: "วิเคราะห์อาการเบื้องต้น",
+    diagnosis: `รับทราบข้อความ "${lastUserText || "สอบถามข้อมูล"}" ครับ สามารถพิมพ์รายละเอียดอาการเพิ่มเติมหรือกดปุ่มสร้างใบแจ้งซ่อมด้านล่างได้เลยครับ`,
+    checklist: [
+      "ลองรีสตาร์ทอุปกรณ์ 1 ครั้งเพื่อล้างการทำงานที่ค้างอยู่",
+      "ตรวจสอบสายเชื่อมต่อหรือแบตเตอรี่ให้แน่นหนา",
+      "นำเครื่องเข้ามาตรวจเช็กฟรีได้ที่แผนก IT อาคาร 7 วอศ.ปัตตานี (จันทร์-ศุกร์ 08:30-16:30 น.)",
+    ],
+    technicianNote:
+      "สามารถกดปุ่ม 'สร้างใบแจ้งซ่อมจากอาการนี้' ด้านล่าง เพื่อจองคิวนำเครื่องเข้ามาให้ทีมช่างตรวจเช็กฟรีได้ที่ แผนกวิชาเทคโนโลยีสารสนเทศ (IT) อาคาร 7 วิทยาลัยอาชีวศึกษาปัตตานี ครับ",
+    summaryForTicket: lastUserText || "ตรวจเช็กอาการเสียอุปกรณ์ไอที",
+  };
+};
+/* LEGACY_UNUSED_BLOCK_START */
+window.__unusedLegacyTriage = async function (messages, mode = "public") {
+  const apiKey = (window.ITFIX_CONFIG?.GEMINI_API_KEY || "").trim();
+  if (!apiKey) return null;
 
   const pnvcKnowledge = `ข้อมูลจริงของหน่วยงาน (ใช้อ้างอิงตอบคำถามเสมอ):
 - ชื่อหน่วยงาน: แผนกวิชาเทคโนโลยีสารสนเทศ (ชื่อย่อ: แผนก IT) วิทยาลัยอาชีวศึกษาปัตตานี (PNVC) เป็นแผนกวิชาใหม่ล่าสุดของวิทยาลัย

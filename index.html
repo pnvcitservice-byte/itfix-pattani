@@ -31,23 +31,39 @@
   <style>
     html { scroll-behavior: smooth; scroll-padding-top: 84px; }
     body, input, select, textarea, button { font-family: 'Sarabun', sans-serif !important; }
-    body { overflow-x: hidden; font-size: 16pt; line-height: 1.5; }
-    /* มาตรฐานขนาดตัวอักษรอ่านง่าย 16pt สำหรับเนื้อหา/เมนู/ฟอร์ม/ตาราง (ยกเว้นโมเดลจำลอง 3D) */
+    body { overflow-x: hidden; font-size: 16pt; line-height: 1.6; word-wrap: break-word; overflow-wrap: break-word; }
+    /* มาตรฐานขนาดตัวอักษรอ่านง่าย 16pt + ป้องกันล้นกรอบ (ยกเว้นโมเดลจำลอง 3D) */
+    header { height: auto !important; }
+    header > div { min-height: 4.5rem; height: auto !important; padding-top: 0.45rem; padding-bottom: 0.45rem; }
+    header nav { flex-wrap: wrap; row-gap: 0.25rem; }
     header nav a, header button, section:not(#top) p, section:not(#top) li, section:not(#top) td, section:not(#top) th,
     #repairModal label, #repairModal input, #repairModal select, #repairModal textarea, #repairModal button,
-    #trackingModal input, #trackingModal button, #reviewModal label, #reviewModal input, #reviewModal select, #reviewModal textarea, #reviewModal button,
-    footer p, footer a {
+    #trackingModal input, #trackingModal button, #reviewModal label, #reviewModal input, #reviewModal select, #reviewModal textarea, #reviewModal button {
       font-size: 16pt;
+      line-height: 1.55;
+      height: auto;
+      word-wrap: break-word;
     }
+    section:not(#top) button, section:not(#top) a { height: auto; white-space: normal; }
     section h2, section h3, #repairModal h3, #trackingModal h3, #reviewModal h3 {
       font-size: 18pt !important;
       font-weight: 700 !important;
-      line-height: 1.35;
+      line-height: 1.4;
+    }
+    /* Footer ด้านล่างสุด: ฟอนต์ 14px กะทัดรัด + ระยะห่างเมนูลัด 10px */
+    footer, footer p, footer a, footer span, footer div, footer li, footer h3, footer h4, footer button {
+      font-size: 14px !important;
+      line-height: 1.6 !important;
+    }
+    footer ul {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
     }
     .hero-main-title {
       font-size: 26pt !important;
       font-weight: 700 !important;
-      line-height: 1.25 !important;
+      line-height: 1.3 !important;
     }
     @media (max-width: 640px) {
       .hero-main-title { font-size: 21pt !important; }
