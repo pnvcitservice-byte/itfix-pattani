@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITFix Pattani · Admin & Staff Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Sarabun', 'sans-serif'], sarabun: ['Sarabun', 'sans-serif'] },
+          colors: { brand: { 50:'#EFF6FF', 100:'#DBEAFE', 200:'#BFDBFE', 500:'#3B82F6', 600:'#2563EB', 700:'#1D4ED8' } }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body, input, select, textarea, button { font-family: 'Sarabun', sans-serif !important; }
+    body { overflow-x: hidden; font-size: 16pt; line-height: 1.5; }
+    h1, h2, h3, #noteModalTitle { font-size: 18pt !important; font-weight: 700 !important; }
+    table th, table td, form label, form input, form select, form textarea, form button { font-size: 16pt; }
+  </style>
+</head>
+<body class="bg-[#F4F9FF] text-slate-800 min-h-screen">
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <a href="./index.html" class="inline-block text-xs text-slate-500 hover:text-brand-600 mb-4">← กลับหน้าหลัก ITFix Pattani</a>
+      <div class="bg-white rounded-3xl shadow-xl border border-brand-100 overflow-hidden">
+        <div class="px-6 py-7 bg-gradient-to-r from-brand-700 to-sky-500 text-white text-center">
+          <img src="./img/1.jpg" alt="โลโก้แผนกวิชาเทคโนโลยีสารสนเทศ วอศ.ปัตตานี" style="width:56px;height:56px;object-fit:cover;border-radius:12px;" class="mx-auto mb-2.5 shadow-md border-2 border-white/80" />
+          <h1 class="text-xl font-bold">ITFix Pattani Portal</h1>
+          <p class="text-xs text-blue-100 mt-1">ระบบจัดการงานซ่อมสำหรับเจ้าหน้าที่และผู้ดูแลระบบ</p>
+        </div>
+        <form id="loginForm" class="p-6 space-y-4 text-xs sm:text-sm">
+          <div id="loginError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs"></div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">อีเมลผู้ใช้งาน</label>
+            <input id="loginEmail" type="email" required placeholder="pnvcitservice@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">รหัสผ่าน</label>
+            <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow">เข้าสู่ระบบ</button>
+          <p class="text-[11px] text-center text-slate-400">ป้องกัน Brute-Force (ล็อก 15 นาที) · Session Timeout 30 นาที</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD SCREEN ==================== -->
+  <div id="dashboardView" class="hidden min-h-screen">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <img src="./img/1.jpg" alt="โลโก้แผนกวิชาเทคโนโลยีสารสนเทศ วอศ.ปัตตานี" style="width:42px;height:42px;object-fit:cover;border-radius:10px;" class="shrink-0 shadow-sm border border-slate-200" />
+          <div>
+            <div class="font-bold text-slate-900 text-base flex items-center gap-2">
+              <span>ITFix <span class="text-brand-600">Pattani</span></span>
+              <span id="roleBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700"></span>
+            </div>
+            <div id="userSubtitle" class="text-xs text-slate-500 hidden sm:block"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="copyReviewBtn" onclick="copyReviewLink()" class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 text-xs font-semibold hover:bg-brand-100">🔗 คัดลอกลิงก์รีวิว</button>
+          <a href="./index.html" class="hidden sm:inline-block px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">หน้าเว็บหลัก</a>
+          <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-semibold hover:bg-red-100">ออกจากระบบ</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Mobile Nav Dropdown (< 768px) -->
+      <div class="md:hidden">
+        <button onclick="toggleDashMobileNav()" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-sm text-sm font-bold">
+          <span id="dashMobileLabel">☰ เมนูจัดการ: จัดการงานซ่อม</span>
+          <span>▾</span>
+        </button>
+        <div id="dashMobileMenu" class="hidden mt-2 bg-white rounded-2xl border border-slate-200 shadow-lg p-2 space-y-1"></div>
+      </div>
+
+      <!-- Desktop Tabs (>= 768px) -->
+      <div id="dashDesktopTabs" class="hidden md:flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm w-fit"></div>
+
+      <!-- Dynamic Tab Content -->
+      <div id="tabContent"></div>
+    </main>
+  </div>
+
+  <!-- Note & Photo Modal -->
+  <div id="noteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="noteModalTitle" class="font-bold text-sm">บันทึกข้อมูลช่าง</h3>
+        <button onclick="closeNoteModal()">✕</button>
+      </div>
+      <div id="noteModalBody" class="p-6 space-y-4 text-xs max-h-[80vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./data.js"></script>
+  <script src="./admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITFix Pattani · ระบบจองคิวและจัดการงานซ่อมอุปกรณ์ไอที วอศ.ปัตตานี</title>
+  <meta name="description" content="ระบบแจ้งซ่อมและจองคิวงานไอทีออนไลน์ แผนกวิชาเทคโนโลยีสารสนเทศ วิทยาลัยอาชีวศึกษาปัตตานี แจ้งซ่อมง่ายใน 1 นาที ติดตามสถานะเรียลไทม์" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Sarabun', 'sans-serif'], sarabun: ['Sarabun', 'sans-serif'] },
+          colors: {
+            brand: { 50:'#EFF6FF', 100:'#DBEAFE', 200:'#BFDBFE', 500:'#3B82F6', 600:'#2563EB', 700:'#1D4ED8', 800:'#1E40AF' },
+            skybrand: { 400:'#38BDF8', 500:'#0EA5E9' }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/th.js"></script>
+  <style>
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    body, input, select, textarea, button { font-family: 'Sarabun', sans-serif !important; }
+    body { overflow-x: hidden; font-size: 16pt; line-height: 1.5; }
+    /* มาตรฐานขนาดตัวอักษรอ่านง่าย 16pt สำหรับเนื้อหา/เมนู/ฟอร์ม/ตาราง (ยกเว้นโมเดลจำลอง 3D) */
+    header nav a, header button, section:not(#top) p, section:not(#top) li, section:not(#top) td, section:not(#top) th,
+    #repairModal label, #repairModal input, #repairModal select, #repairModal textarea, #repairModal button,
+    #trackingModal input, #trackingModal button, #reviewModal label, #reviewModal input, #reviewModal select, #reviewModal textarea, #reviewModal button,
+    footer p, footer a {
+      font-size: 16pt;
+    }
+    section h2, section h3, #repairModal h3, #trackingModal h3, #reviewModal h3 {
+      font-size: 18pt !important;
+      font-weight: 700 !important;
+      line-height: 1.35;
+    }
+    .hero-main-title {
+      font-size: 26pt !important;
+      font-weight: 700 !important;
+      line-height: 1.25 !important;
+    }
+    @media (max-width: 640px) {
+      .hero-main-title { font-size: 21pt !important; }
+      header nav a, header button { font-size: 14pt; }
+    }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .animate-marquee { display: flex; width: max-content; animation: marquee 32s linear infinite; }
+    .animate-marquee:hover { animation-play-state: paused; }
+    .gradient-text-blue { background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 55%, #38BDF8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased">
+
+  <!-- ==================== NAVBAR ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-blue-100/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <img src="./img/1.jpg" alt="โลโก้แผนกวิชาเทคโนโลยีสารสนเทศ วอศ.ปัตตานี" style="width:42px;height:42px;object-fit:cover;border-radius:10px;" class="shrink-0 shadow-sm border border-slate-200" />
+        <div>
+          <div class="font-bold text-lg leading-none">ITFix <span class="text-brand-600">Pattani</span></div>
+          <div class="text-xs text-slate-500 hidden sm:block">แผนกเทคโนโลยีสารสนเทศ วอศ.ปัตตานี</div>
+        </div>
+      </a>
+
+      <!-- Desktop Links -->
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
+        <a href="#steps" class="px-3 py-1.5 rounded-lg hover:text-brand-600 hover:bg-brand-50">วิธีใช้งาน</a>
+        <a href="#testimonials" class="px-3 py-1.5 rounded-lg hover:text-brand-600 hover:bg-brand-50">รีวิว</a>
+        <a href="#features" class="px-3 py-1.5 rounded-lg hover:text-brand-600 hover:bg-brand-50">ฟีเจอร์</a>
+        <a href="#assistant" class="px-3 py-1.5 rounded-lg hover:text-brand-600 hover:bg-brand-50">ผู้ช่วยวิเคราะห์</a>
+        <a href="#stats" class="px-3 py-1.5 rounded-lg hover:text-brand-600 hover:bg-brand-50">สถิติและผลงาน</a>
+        <a href="#contact" class="px-3 py-1.5 rounded-lg hover:text-brand-600 hover:bg-brand-50">ติดต่อแผนก</a>
+      </nav>
+
+      <!-- Desktop CTA -->
+      <div class="hidden md:flex items-center gap-2">
+        <button onclick="openTrackingModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-brand-50 border border-slate-200">🔍 ติดตามสถานะ</button>
+        <button onclick="openRepairModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 shadow">แจ้งซ่อมเลย →</button>
+      </div>
+
+      <!-- Mobile Hamburger (< 768px) -->
+      <div class="flex md:hidden items-center gap-2">
+        <button onclick="openRepairModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-brand-600">แจ้งซ่อมเลย</button>
+        <button onclick="toggleMobileMenu()" class="p-2 rounded-lg text-slate-700 hover:bg-slate-100" aria-label="เปิดเมนู">☰</button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 py-4 space-y-2 shadow-lg">
+      <a href="#steps" onclick="toggleMobileMenu(false)" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-brand-50">วิธีใช้งาน</a>
+      <a href="#testimonials" onclick="toggleMobileMenu(false)" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-brand-50">รีวิว</a>
+      <a href="#features" onclick="toggleMobileMenu(false)" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-brand-50">ฟีเจอร์</a>
+      <a href="#assistant" onclick="toggleMobileMenu(false)" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-brand-50">ผู้ช่วยวิเคราะห์</a>
+      <a href="#stats" onclick="toggleMobileMenu(false)" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-brand-50">สถิติและผลงาน</a>
+      <a href="#contact" onclick="toggleMobileMenu(false)" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-brand-50">ติดต่อแผนก</a>
+      <button onclick="toggleMobileMenu(false); openTrackingModal()" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold">🔍 ติดตามสถานะงานซ่อม</button>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="top" class="relative pt-24 pb-16 md:pt-28 md:pb-20 overflow-hidden bg-gradient-to-b from-[#F4F9FF] via-white to-white"><div class="absolute top-10 left-1/2 -translate-x-1/2 w-[750px] h-[400px] bg-gradient-to-tr from-brand-300/30 via-skybrand-400/20 to-blue-200/25 blur-[120px] rounded-full pointer-events-none -z-10 animate-pulseGlow"></div><div class="absolute top-48 right-[-100px] w-96 h-96 bg-brand-400/10 blur-[100px] rounded-full pointer-events-none -z-10"></div><div class="absolute top-64 left-[-100px] w-96 h-96 bg-skybrand-400/15 blur-[100px] rounded-full pointer-events-none -z-10"></div><div class="absolute inset-0 opacity-[0.03] pointer-events-none -z-10" style="background-image:radial-gradient(#2563eb 1px, transparent 1px);background-size:28px 28px"></div><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="text-center max-w-3xl mx-auto"><div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-brand-200/90 shadow-sm text-xs md:text-sm font-semibold text-brand-700 mb-4 hover:border-brand-300 transition-colors"><span class="flex h-2 w-2 rounded-full bg-brand-600 animate-ping"></span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles w-3.5 h-3.5 text-skybrand-500"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path><path d="M4 17v2"></path><path d="M5 18H3"></path></svg><span>แผนกเทคโนโลยีสารสนเทศ · วิทยาลัยอาชีวศึกษาปัตตานี</span></div><h1 class="hero-main-title font-bold tracking-tight text-slate-900">แจ้งซ่อมไอที<!-- --> <span class="gradient-text-blue inline-block">ง่ายใน 1 นาที</span></h1><p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">จองคิว แจ้งอาการเสีย และติดตามสถานะงานซ่อมได้ตลอดเวลา โปร่งใส ตรวจสอบได้ ไม่ต้องเดินตามถามหน้าห้องช่าง</p><div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4"><button onclick="openRepairModal()" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-brand-600 via-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 rounded-2xl shadow-lg shadow-brand-600/30 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"><span>แจ้งซ่อมเลย</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right w-4 h-4"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button><button onclick="openTrackingModal()" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 text-sm sm:text-base font-medium text-slate-700 bg-white hover:bg-brand-50/60 border border-slate-200 hover:border-brand-300 rounded-2xl shadow-sm hover:shadow hover:-translate-y-0.5 transition-all duration-200"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search w-4 h-4 text-brand-600"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><span>ดูสถานะงานซ่อม</span></button></div><div class="mt-6 pt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs md:text-sm text-slate-500"><div class="flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check w-4 h-4 text-emerald-500"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg><span>ฟรีค่าบริการแรงงาน</span></div><div class="flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock w-4 h-4 text-brand-600"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>ตรวจเช็กเฉลี่ยใน 2.4 ชม.</span></div><div class="flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield w-4 h-4 text-skybrand-500"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg><span>รับประกันงานซ่อม 30 วัน</span></div></div></div><div class="relative mt-6 sm:mt-8 max-w-[1140px] w-full mx-auto px-2 sm:px-4 perspective-[1400px]"><div class="relative flex flex-col items-center justify-center transition-transform duration-200" style="transform-style:preserve-3d;transform:none"><div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[320px] bg-gradient-to-r from-brand-400/20 via-skybrand-400/25 to-blue-400/20 blur-[100px] rounded-full pointer-events-none -z-20"></div><div class="absolute -top-6 left-[2%] xl:left-[4%] z-0 hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-brand-200 shadow-sm text-brand-700 animate-float text-[10px] font-bold pointer-events-none"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu w-3.5 h-3.5 text-brand-600"><rect width="16" height="16" x="4" y="4" rx="2"></rect><rect width="6" height="6" x="9" y="9" rx="1"></rect><path d="M15 2v2"></path><path d="M15 20v2"></path><path d="M2 15h2"></path><path d="M2 9h2"></path><path d="M20 15h2"></path><path d="M20 9h2"></path><path d="M9 2v2"></path><path d="M9 20v2"></path></svg><span>ชิปเซ็ตประมวลผล</span></div><div class="absolute -top-7 left-1/2 -translate-x-1/2 z-0 hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-brand-300 text-brand-800 text-[10px] font-bold shadow-md shadow-brand-500/10 animate-float-slow pointer-events-none"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock w-3.5 h-3.5 text-brand-600"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>คิวถัดไป 09:30 น.</span></div><div class="absolute -top-6 right-[2%] xl:right-[4%] z-0 hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-brand-200 shadow-sm text-skybrand-500 animate-float text-[10px] font-bold pointer-events-none"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers w-3.5 h-3.5 text-skybrand-400"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg><span>DDR4/5 RAM</span></div><div class="absolute top-[40%] -left-3 xl:left-0 z-0 hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-brand-200 shadow-sm text-slate-700 animate-float-slow text-[10px] font-bold pointer-events-none"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hard-drive w-3.5 h-3.5 text-emerald-600"><line x1="22" x2="2" y1="12" y2="12"></line><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path><line x1="6" x2="6.01" y1="16" y2="16"></line><line x1="10" x2="10.01" y1="16" y2="16"></line></svg><span>NVMe SSD ไฮสปีด</span></div><div class="absolute top-[40%] -right-3 xl:right-0 z-0 hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold shadow-sm animate-float pointer-events-none"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check w-3.5 h-3.5 text-emerald-600"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg><span>ตรวจเช็กเรียบร้อย ✓</span></div><div class="relative flex items-end justify-center w-full pt-4 pb-0"><div style="transform:rotateY(8deg);transform-origin:bottom right" class="hidden lg:block z-30 mr-3 xl:mr-5 mb-[-2px] transition-transform duration-300 hover:rotate-0"><div class="relative w-[260px] sm:w-[280px] md:w-[300px] shrink-0"><div class="relative flex flex-col items-center"><div class="relative w-full rounded-t-[14px] sm:rounded-t-[16px] bg-gradient-to-b from-slate-900 via-slate-950 to-black p-1.5 sm:p-2 border-t border-x border-slate-700/80 shadow-2xl"><div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-slate-500 to-transparent"></div><div class="absolute top-1 left-1/2 -translate-x-1/2 flex items-center gap-1 z-30"><div class="w-1.5 h-1.5 rounded-full bg-slate-800 border border-slate-700"></div><div class="w-1 h-1 rounded-full bg-emerald-500/80"></div></div><div class="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none rounded-t-[12px] z-20"></div><div class="relative bg-white rounded-t-[10px] p-3 text-left border border-slate-100 shadow-inner"><div class="flex items-center justify-between pb-2 border-b border-slate-100"><div class="flex items-center gap-1.5"><div class="w-5 h-5 rounded-md bg-brand-50 text-brand-600 flex items-center justify-center font-bold text-[10px]">01</div><span class="font-bold text-slate-900 text-[11px] sm:text-xs">แจ้งซ่อมอุปกรณ์</span></div><span class="text-[9px] text-brand-600 font-semibold bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200">ขั้นตอนที่ 1/2</span></div><div class="mt-2 space-y-2 text-[10px]"><div><label class="text-[9px] text-slate-500 font-medium block mb-0.5">ประเภทอุปกรณ์</label><div class="flex items-center gap-2 p-1.5 rounded-lg bg-brand-50/80 border border-brand-200/80"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-laptop w-3.5 h-3.5 text-brand-600 shrink-0"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"></path></svg><span class="font-semibold text-brand-900 text-[10px]">โน้ตบุ๊ก / แล็ปท็อป</span></div></div><div><label class="text-[9px] text-slate-500 font-medium block mb-0.5">อาการเสียเบื้องต้น</label><div class="p-1.5 rounded-lg bg-slate-50 border border-slate-200/80 text-[9px] text-slate-700 leading-tight">เปิดติดแต่ไม่มีภาพ พัดลมหมุนแรง มีเสียงปี๊บ 3 ครั้ง</div></div><div><label class="text-[9px] text-slate-500 font-medium block mb-0.5">แนบรูปจุดที่ชำรุด</label><div class="border border-dashed border-brand-300 rounded-lg p-1.5 bg-brand-50/40 flex items-center justify-between text-[9px] text-brand-700"><div class="flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload w-3 h-3 text-brand-600 shrink-0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg><span class="font-medium truncate max-w-[130px]">photo_01.jpg</span></div><span class="text-[8px] bg-brand-100 text-brand-800 px-1 py-0.5 rounded shrink-0">1.2 MB</span></div></div><button type="button" class="w-full mt-1 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-[10px] text-center shadow-sm flex items-center justify-center gap-1 active:scale-95 transition-all"><span>ถัดไป: เลือกวันเวลาจองคิว</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right w-3 h-3"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div></div></div><div class="relative w-[103%] rounded-b-[12px] bg-gradient-to-b from-slate-900 via-slate-950 to-black p-2 pt-1 border-b-2 border-slate-800 shadow-xl flex flex-col items-center"><div class="w-16 h-0.5 bg-gradient-to-r from-transparent via-slate-500 to-transparent rounded-full mb-1"></div><div class="w-full bg-slate-950/90 rounded-md p-1 border border-slate-800/80 flex flex-col gap-0.5"><div class="flex gap-0.5 justify-center"><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div></div><div class="flex gap-0.5 items-center justify-center"><div class="h-1.5 w-14 bg-slate-800/90 rounded-xs"></div><div class="w-2 h-2 rounded-full bg-red-600 shadow-xs ring-1 ring-red-400 shrink-0" title="TrackPoint"></div><div class="h-1.5 w-14 bg-slate-800/90 rounded-xs"></div></div><div class="flex gap-0.5 justify-center"><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-800/90 rounded-xs"></div></div></div><div class="w-full mt-1 flex items-center justify-between px-2"><span class="text-[8px] font-bold text-slate-500 tracking-wider font-mono">ThinkPad<span class="text-red-500 inline-block ml-0.5">.</span></span><div class="w-12 h-4.5 rounded-xs bg-slate-900 border border-slate-800 flex flex-col justify-between p-0.5 shadow-inner"><div class="flex justify-between gap-0.5"><div class="h-1 flex-1 bg-slate-800 rounded-xs"></div><div class="h-1 w-2 bg-red-600/70 rounded-xs"></div><div class="h-1 flex-1 bg-slate-800 rounded-xs"></div></div></div><div class="w-8"></div></div></div><div class="w-[90%] h-2 bg-slate-950/30 blur-xs rounded-full mt-0.5"></div></div></div></div><div class="z-20 relative mb-0"><div class="relative flex items-end justify-center gap-3 sm:gap-4"><div class="relative z-10 flex flex-col items-center w-[340px] sm:w-[400px] md:w-[440px] shrink-0"><div class="relative w-full rounded-[14px] p-[6px] bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 shadow-2xl border border-slate-700/70 ring-1 ring-skybrand-400/20"><div class="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/40 to-transparent pointer-events-none rounded-l-[10px] z-20"></div><div class="absolute inset-y-0 right-0 w-3 bg-gradient-to-l from-black/40 to-transparent pointer-events-none rounded-r-[10px] z-20"></div><div class="absolute top-1 left-1/2 -translate-x-1/2 flex items-center gap-1 z-30"><div class="w-1.5 h-1.5 rounded-full bg-slate-700 border border-slate-600"></div><div class="w-1 h-1 rounded-full bg-skybrand-400 animate-pulse"></div></div><div class="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none rounded-[10px] z-20"></div><div class="relative bg-white rounded-[10px] overflow-hidden p-3.5 sm:p-4 text-left border border-slate-100 shadow-inner"><div class="flex items-center justify-between pb-2 border-b border-slate-100"><div class="flex items-center gap-2"><div class="w-6 h-6 rounded-lg bg-brand-600 text-white flex items-center justify-center text-[10px] font-bold shadow-xs">IT</div><div><span class="text-[9px] font-bold text-brand-600 uppercase tracking-wider block leading-none">ITFIX BOOKING</span><h4 class="font-bold text-slate-900 text-xs sm:text-sm mt-0.5 leading-tight">เลือกวัน &amp; เวลาส่งเครื่อง</h4></div></div><div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>เปิดรับคิว</span></div></div><div class="mt-2.5 bg-slate-50/90 rounded-xl p-2 sm:p-2.5 border border-slate-200/70"><div class="flex items-center justify-between px-1 mb-1.5"><div class="flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days w-3.5 h-3.5 text-brand-600"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg><span class="text-[11px] font-bold text-slate-800">ตุลาคม 2026</span></div><span class="text-[9px] font-medium text-brand-600 bg-brand-100/70 px-2 py-0.5 rounded-md">สัปดาห์นี้</span></div><div class="grid grid-cols-5 gap-1 text-center text-[10px]"><div class="font-medium text-slate-400 py-0.5 text-[9px]">จ.</div><div class="font-medium text-slate-400 py-0.5 text-[9px]">อ.</div><div class="font-medium text-slate-400 py-0.5 text-[9px]">พ.</div><div class="font-medium text-slate-400 py-0.5 text-[9px]">พฤ.</div><div class="font-medium text-slate-400 py-0.5 text-[9px]">ศ.</div><div class="py-1 px-0.5 rounded-lg flex flex-col items-center justify-center transition-all bg-slate-100 text-slate-400 opacity-60"><span class="text-[11px] font-semibold leading-tight">27</span><span class="text-[8px] leading-tight text-slate-400">เต็ม</span></div><div class="py-1 px-0.5 rounded-lg flex flex-col items-center justify-center transition-all bg-slate-100 text-slate-400 opacity-60"><span class="text-[11px] font-semibold leading-tight">28</span><span class="text-[8px] leading-tight text-slate-400">เต็ม</span></div><div class="py-1 px-0.5 rounded-lg flex flex-col items-center justify-center transition-all bg-brand-600 text-white font-bold shadow-md shadow-brand-500/30 scale-105"><span class="text-[11px] font-semibold leading-tight">29</span><span class="text-[8px] leading-tight text-brand-100">ว่าง 4 คิว</span></div><div class="py-1 px-0.5 rounded-lg flex flex-col items-center justify-center transition-all bg-white text-slate-700 border border-slate-100"><span class="text-[11px] font-semibold leading-tight">30</span><span class="text-[8px] leading-tight text-brand-600">ว่าง 2 คิว</span></div><div class="py-1 px-0.5 rounded-lg flex flex-col items-center justify-center transition-all bg-white text-slate-700 border border-slate-100"><span class="text-[11px] font-semibold leading-tight">31</span><span class="text-[8px] leading-tight text-brand-600">ว่าง 5 คิว</span></div></div></div><div class="mt-2.5"><span class="text-[9px] font-semibold text-slate-500 block mb-1">ช่วงเวลาที่สะดวกนำมาส่ง</span><div class="grid grid-cols-3 gap-1.5 text-center text-[10px]"><div class="py-1 px-1 rounded-lg bg-slate-100 text-slate-400 line-through text-[9px]">08:30 น. (เต็ม)</div><div class="py-1 px-1 rounded-lg bg-brand-50 border-2 border-brand-600 text-brand-700 font-bold text-[9px] flex items-center justify-center gap-0.5"><span>09:30 น.</span><span class="text-brand-600 text-[10px]">✓</span></div><div class="py-1 px-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-[9px]">11:00 น.</div></div></div><div class="mt-2.5 p-2 rounded-xl bg-emerald-50/90 border border-emerald-200/80 flex items-center justify-between"><div class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check w-4 h-4 text-emerald-600 shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg><div><p class="text-[10px] font-bold text-emerald-950 leading-tight">คิวพร้อมยืนยัน #Q-18</p><p class="text-[9px] text-emerald-700">อาคาร 7 (ตึกสุดท้าย สีส้ม-เหลือง) วิทยาลัยอาชีวศึกษาปัตตานี</p></div></div><span class="text-[9px] font-bold text-emerald-800 bg-emerald-200/70 px-1.5 py-0.5 rounded">ฟรี</span></div><button type="button" class="w-full mt-2.5 py-2 sm:py-2.5 bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl font-semibold text-xs text-center shadow-md shadow-brand-600/30 flex items-center justify-center gap-1.5 hover:from-brand-700 hover:to-brand-800 active:scale-95 transition-all"><span>ยืนยันการจองคิว</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right w-3.5 h-3.5"><path d="m9 18 6-6-6-6"></path></svg></button></div><div class="flex items-center justify-between px-2 pt-1 text-[8px] text-slate-500 font-mono"><span class="tracking-widest">ITFIX · 27&quot; 165Hz</span><div class="w-1.5 h-1.5 rounded-full bg-skybrand-400 shadow-sm shadow-skybrand-400"></div></div></div><div class="flex flex-col items-center w-full"><div class="w-7 h-5 bg-gradient-to-b from-slate-700 via-slate-800 to-slate-900 border-x border-slate-600 shadow-inner"></div><div class="relative flex items-center justify-center"><div class="w-16 sm:w-20 h-1.5 bg-gradient-to-l from-slate-700 to-slate-900 rounded-l-full -rotate-6 origin-right border-b border-slate-600 shadow-md"></div><div class="w-6 h-2 bg-slate-800 rounded-sm z-10 border border-slate-600"></div><div class="w-16 sm:w-20 h-1.5 bg-gradient-to-r from-slate-700 to-slate-900 rounded-r-full rotate-6 origin-left border-b border-slate-600 shadow-md"></div></div><div class="w-32 h-1 bg-slate-900/30 blur-xs rounded-full mt-0.5"></div></div></div><div class="hidden md:flex flex-col justify-between relative z-10 w-[130px] lg:w-[145px] h-[330px] rounded-[16px] bg-gradient-to-b from-slate-950 via-slate-900 to-black p-2 shadow-2xl border border-slate-800/90 shrink-0 mb-1"><div class="flex items-center justify-between pb-1.5 border-b border-slate-800/80 px-1 text-[8px]"><div class="flex gap-1"><div class="w-1.5 h-1.5 rounded-full bg-slate-700" title="USB 3.0"></div><div class="w-1.5 h-1.5 rounded-full bg-slate-700" title="Audio"></div></div><div class="flex items-center gap-1"><span class="text-[7px] font-mono text-slate-500">PWR</span><div class="w-2 h-2 rounded-full bg-skybrand-400 border border-slate-900 shadow-glow animate-pulse"></div></div></div><div class="relative flex-1 my-1.5 rounded-xl bg-gradient-to-b from-slate-950 via-slate-900/95 to-slate-950 border border-slate-700/60 overflow-hidden p-1.5 flex flex-col justify-between shadow-inner"><div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent pointer-events-none z-10"></div><div class="relative w-11 h-11 mx-auto rounded-full border border-skybrand-400/50 p-1 flex items-center justify-center bg-slate-950/80 shadow-glow"><div class="w-full h-full animate-[spin_8s_linear_infinite] flex items-center justify-center"><div class="w-7 h-7 rounded-full border border-dashed border-skybrand-400/90 flex items-center justify-center"><div class="w-2.5 h-2.5 rounded-full bg-skybrand-300 shadow-xs"></div></div></div><div class="absolute inset-0 bg-skybrand-400/20 rounded-full blur-xs pointer-events-none"></div></div><div class="my-0.5 p-1 rounded-md bg-slate-900/90 border border-slate-800 text-[7px] text-slate-400 font-mono"><div class="flex items-center justify-between"><span class="text-skybrand-300 font-bold">RTX·AI</span><span class="w-1 h-1 rounded-full bg-emerald-400 animate-pulse"></span></div><div class="mt-0.5 h-1 w-full bg-gradient-to-r from-brand-600 via-skybrand-400 to-blue-500 rounded-full blur-xs"></div></div><div class="relative w-11 h-11 mx-auto rounded-full border border-brand-500/50 p-1 flex items-center justify-center bg-slate-950/80 shadow-glow"><div class="w-full h-full animate-[spin_10s_linear_infinite] flex items-center justify-center"><div class="w-7 h-7 rounded-full border border-dashed border-brand-400 flex items-center justify-center"><div class="w-2.5 h-2.5 rounded-full bg-brand-400 shadow-xs"></div></div></div><div class="absolute inset-0 bg-brand-500/20 rounded-full blur-xs pointer-events-none"></div></div><div class="relative w-11 h-11 mx-auto rounded-full border border-skybrand-400/50 p-1 flex items-center justify-center bg-slate-950/80 shadow-glow"><div class="w-full h-full animate-[spin_12s_linear_infinite] flex items-center justify-center"><div class="w-7 h-7 rounded-full border border-dashed border-skybrand-400 flex items-center justify-center"><div class="w-2.5 h-2.5 rounded-full bg-skybrand-400 shadow-xs"></div></div></div><div class="absolute inset-0 bg-skybrand-400/20 rounded-full blur-xs pointer-events-none"></div></div></div><div class="pt-1 border-t border-slate-800 flex flex-col gap-1"><div class="h-1 w-full bg-gradient-to-r from-brand-600 via-skybrand-400 to-brand-600 rounded-full shadow-glow"></div><div class="flex items-center justify-between text-[7px] text-slate-500 font-mono px-1"><span>ITFIX·TOWER</span><div class="flex gap-1"><span class="w-2.5 h-1 bg-slate-800 rounded-xs"></span><span class="w-2.5 h-1 bg-slate-800 rounded-xs"></span></div></div></div><div class="absolute -bottom-1 left-2 right-2 h-1.5 bg-slate-950/40 blur-xs rounded-full"></div></div></div></div><div style="transform:rotateY(-8deg);transform-origin:bottom left" class="hidden lg:block z-30 ml-3 xl:ml-5 mb-[-2px] transition-transform duration-300 hover:rotate-0"><div class="relative w-[260px] sm:w-[280px] md:w-[300px] shrink-0"><div class="relative flex flex-col items-center"><div class="relative w-full rounded-t-[14px] sm:rounded-t-[16px] bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400 p-1.5 sm:p-2 border-t border-x border-slate-300/90 shadow-2xl"><div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white to-transparent"></div><div class="absolute top-1 left-1/2 -translate-x-1/2 flex items-center gap-1 z-30"><div class="w-1.5 h-1.5 rounded-full bg-slate-700 border border-slate-500"></div></div><div class="absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-transparent pointer-events-none rounded-t-[12px] z-20"></div><div class="relative bg-white rounded-t-[10px] p-3 text-left border border-slate-100 shadow-inner"><div class="flex items-center justify-between pb-2 border-b border-slate-100"><div><span class="text-[8px] text-slate-400 block font-mono">รหัสติดตาม</span><span class="font-bold text-slate-900 text-[11px] sm:text-xs font-mono">#JOB-4092</span></div><span class="px-2 py-0.5 rounded-full text-[9px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">กำลังซ่อม</span></div><div class="mt-2 p-1.5 rounded-lg bg-slate-50 border border-slate-200/70"><span class="text-[8px] text-slate-400 block">อุปกรณ์ที่ส่งซ่อม</span><span class="text-[10px] font-bold text-slate-800 truncate block">Lenovo ThinkPad (อ.นูรฮูดา)</span></div><div class="mt-2 space-y-1.5 py-0.5"><div class="flex items-center gap-2"><div class="w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[8px] font-bold shrink-0">✓</div><div class="flex-1 flex justify-between text-[9px]"><span class="text-slate-700 font-medium">รอรับเรื่อง</span><span class="text-slate-400">09:30</span></div></div><div class="flex items-center gap-2"><div class="w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[8px] font-bold shrink-0">✓</div><div class="flex-1 flex justify-between text-[9px]"><span class="text-slate-700 font-medium">ตรวจสอบอาการ</span><span class="text-slate-400">10:15</span></div></div><div class="flex items-center gap-2"><div class="w-3.5 h-3.5 rounded-full bg-brand-600 text-white flex items-center justify-center text-[8px] font-bold shrink-0 animate-pulse">●</div><div class="flex-1 flex justify-between text-[9px]"><span class="text-brand-700 font-bold">กำลังซ่อม &amp; เปลี่ยนสายแพ</span><span class="text-brand-600 font-semibold">ตอนนี้</span></div></div><div class="flex items-center gap-2 opacity-50"><div class="w-3.5 h-3.5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[8px] shrink-0 font-medium">4</div><div class="flex-1 flex justify-between text-[9px]"><span class="text-slate-500">พร้อมส่งมอบคืน</span><span class="text-slate-400">14:00</span></div></div></div><button type="button" class="w-full mt-2 p-1.5 rounded-lg bg-brand-50/80 hover:bg-brand-100/70 border border-brand-200 flex items-center justify-between text-left transition-colors"><div class="flex items-center gap-1.5"><div class="w-5 h-5 rounded-full bg-brand-600 text-white flex items-center justify-center text-[9px] font-bold shrink-0">IT</div><div class="text-[9px] leading-tight"><div class="font-semibold text-brand-900">ช่างอับดุลเลาะห์ (ปวส.2)</div><div class="text-brand-600">คาดว่าเสร็จ: 14:00 น. วันนี้</div></div></div><span class="text-[9px] text-brand-700 font-semibold shrink-0">ตรวจเช็ก →</span></button></div></div><div class="relative w-[103%] rounded-b-[12px] bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400 p-2 pt-1 border-b-2 border-slate-400 shadow-xl flex flex-col items-center"><div class="w-20 h-0.5 bg-gradient-to-r from-transparent via-slate-400 to-transparent rounded-full mb-1"></div><div class="w-full bg-slate-100/90 rounded-md p-1 border border-slate-300 flex flex-col gap-0.5 shadow-inner"><div class="flex gap-0.5 justify-center"><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div></div><div class="flex gap-0.5 justify-center"><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div></div><div class="flex gap-0.5 justify-center"><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div><div class="h-1.5 flex-1 bg-slate-300/80 rounded-xs"></div></div></div><div class="w-full mt-1 flex items-center justify-between px-2"><div class="w-8"></div><div class="w-12 h-4.5 rounded-xs bg-slate-200/90 border border-slate-400/80 shadow-xs"></div><span class="text-[8px] font-bold text-slate-600 tracking-widest font-sans uppercase">ASUS</span></div></div><div class="w-[90%] h-2 bg-slate-900/20 blur-xs rounded-full mt-0.5"></div></div></div></div></div><div class="w-full max-w-[1080px] mx-auto mt-[-4px] relative z-10 hidden sm:block"><div class="w-full h-3 sm:h-3.5 bg-gradient-to-r from-slate-200 via-slate-100 to-slate-200 rounded-full border-t border-white shadow-card"></div><div class="w-full h-1 bg-gradient-to-r from-slate-300 via-slate-200 to-slate-300 rounded-b-full opacity-70"></div><div class="w-[94%] mx-auto h-3 bg-gradient-to-r from-transparent via-slate-900/10 to-transparent blur-sm rounded-full"></div><div class="w-[85%] mx-auto h-4 bg-gradient-to-b from-brand-500/5 to-transparent blur-xs pointer-events-none"></div></div></div></div></div></section>
+
+  <!-- ==================== 3 STEPS SECTION ==================== -->
+  <section id="steps" class="py-20 bg-white border-t border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-12">
+        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900">ใช้งานง่ายใน 3 ขั้นตอน</h2>
+        <p class="text-sm sm:text-base text-slate-500 mt-2">ลดขั้นตอนงานเอกสาร จองคิวและติดตามได้จากมือถือทุกที่</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-3xl bg-[#F4F9FF] border border-brand-100">
+          <div class="text-xs font-bold text-brand-600 mb-2">STEP 01</div>
+          <h3 class="font-bold text-lg text-slate-900">แจ้งซ่อมและจองคิว</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-2">กรอกชื่อ ระดับชั้น แผนกวิชา อาการเสีย และเลือกวัน-เวลาส่งเครื่อง รับรหัสคิว #JOB ทันที</p>
+        </div>
+        <div class="p-6 rounded-3xl bg-[#F4F9FF] border border-brand-100">
+          <div class="text-xs font-bold text-brand-600 mb-2">STEP 02</div>
+          <h3 class="font-bold text-lg text-slate-900">ทีมช่าง IT ตรวจเช็ก & ซ่อม</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-2">ช่างแผนก IT รับเครื่อง วินิจฉัยอาการ และอัปเดตบันทึกการซ่อมแบบเรียลไทม์</p>
+        </div>
+        <div class="p-6 rounded-3xl bg-[#F4F9FF] border border-brand-100">
+          <div class="text-xs font-bold text-brand-600 mb-2">STEP 03</div>
+          <h3 class="font-bold text-lg text-slate-900">ติดตามสถานะ & รับเครื่องคืน</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-2">ตรวจสอบสถานะออนไลน์ได้ตลอดเวลา เมื่อซ่อมเสร็จมารับคืนพร้อมประกันงานซ่อม 30 วัน</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== REAL REVIEWS SECTION (NO MOCK DATA) ==================== -->
+  <section id="testimonials" class="py-20 bg-[#F4F9FF] border-y border-brand-100/70 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 text-center mb-10">
+      <div id="reviewsTrustBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-brand-200 text-xs font-semibold text-brand-700 shadow-sm mb-4">
+        🏆 ซ่อมสำเร็จแล้ว 0 งานทั่วทั้งวิทยาลัย
+      </div>
+      <h2 class="text-2xl sm:text-4xl font-bold text-slate-900">ผู้ใช้งานในวิทยาลัยไว้วางใจ</h2>
+      <p class="text-sm sm:text-base text-slate-500 mt-2">เสียงตอบรับจริงจากคณะครู เจ้าหน้าที่ และนักเรียนนักศึกษา วิทยาลัยอาชีวศึกษาปัตตานี</p>
+      <div class="mt-5">
+        <button onclick="openReviewModal()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow">✍️ เขียนรีวิวการให้บริการ</button>
+      </div>
+    </div>
+    <div id="reviewsContainer" class="w-full"></div>
+  </section>
+
+  <!-- ==================== FEATURES SECTION ==================== -->
+  <section id="features" class="py-20 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-12">
+        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900">ฟีเจอร์ครบจบในระบบเดียว</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-sm">
+        <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50/60">
+          <div class="font-bold text-slate-900 mb-1">📅 จองคิวล่วงหน้า</div>
+          <p class="text-xs text-slate-600">เลือกวันและรอบเวลาที่สะดวก พร้อมระบบจำกัดคิวต่อรอบและวันหยุดอัตโนมัติ</p>
+        </div>
+        <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50/60">
+          <div class="font-bold text-slate-900 mb-1">📸 แนบรูปภาพอาการเสีย</div>
+          <p class="text-xs text-slate-600">อัปโหลดรูปจุดเสียให้ช่างประเมินก่อนนำเครื่องมาส่งจริง</p>
+        </div>
+        <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50/60">
+          <div class="font-bold text-slate-900 mb-1">🤖 ผู้ช่วย AI วิเคราะห์อาการ</div>
+          <p class="text-xs text-slate-600">ขับเคลื่อนด้วย Google Gemini ช่วยวิเคราะห์สาเหตุและสรุปอาการลงใบแจ้งซ่อม</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== AI TRIAGE ASSISTANT ==================== -->
+  <section id="assistant" class="py-20 bg-[#F4F9FF] border-t border-brand-100">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-8">
+        <span class="inline-block px-3 py-1 rounded-full bg-white border border-brand-200 text-xs font-semibold text-brand-700 mb-3">🤖 AI Triage Assistant (Gemini)</span>
+        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900">ระบบช่วยวิเคราะห์อาการเสียเบื้องต้น</h2>
+        <p class="text-sm text-slate-500 mt-2">พิมพ์เล่าอาการเสียหรือเลือกตัวอย่างด้านล่าง เพื่อให้ AI ช่วยวิเคราะห์และสร้างใบแจ้งซ่อมได้ทันที</p>
+      </div>
+
+      <!-- Quick Symptoms -->
+      <div id="quickSymptomChips" class="flex flex-wrap justify-center gap-2 mb-6"></div>
+
+      <!-- Chat Box -->
+      <div class="bg-white rounded-3xl border border-brand-200 shadow-lg overflow-hidden">
+        <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+          <div>
+            <div class="font-bold text-sm">IT Triage Assistant <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full ml-1">ออนไลน์</span></div>
+            <div class="text-[11px] text-slate-400">ระบบวิเคราะห์อาการทางเทคนิค แผนกไอที วอศ.ปัตตานี</div>
+          </div>
+          <button onclick="resetTriageChat()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">↻ เริ่มใหม่</button>
+        </div>
+        <div id="triageMessages" class="p-4 sm:p-6 space-y-4 bg-slate-50/50 min-h-[340px] max-h-[480px] overflow-y-auto"></div>
+        <form id="triageForm" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex gap-2">
+          <input id="triageInput" type="text" placeholder="พิมพ์อาการเสีย เช่น เปิดเครื่องแล้วจอไม่ขึ้น..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <button id="triageSendBtn" type="submit" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-xs sm:text-sm font-bold">ส่ง</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== REAL STATS DASHBOARD (100% REAL DATA) ==================== -->
+  <section id="stats" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-12">
+        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900">แดชบอร์ดสรุปผลงานแผนก IT</h2>
+        <p class="text-sm text-slate-500 mt-2">คำนวณจากข้อมูลจริงในฐานข้อมูล 100% โปร่งใส ตรวจสอบได้</p>
+      </div>
+      <div id="statsKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6"></div>
+      <div id="statsCardsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer id="contact" class="bg-slate-900 text-slate-300 pt-14 pb-10 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8 pb-10 border-b border-slate-800">
+      <div>
+        <div class="font-bold text-lg text-white">ITFix <span class="text-skybrand-400">Pattani</span></div>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">ระบบจองคิวและจัดการงานซ่อมอุปกรณ์ไอที แผนกวิชาเทคโนโลยีสารสนเทศ วิทยาลัยอาชีวศึกษาปัตตานี</p>
+      </div>
+      <div>
+        <h4 class="font-bold text-white text-sm mb-3">เมนูลัด</h4>
+        <div class="space-y-1.5 text-xs">
+          <a href="#steps" class="block hover:text-skybrand-400">วิธีใช้งาน</a>
+          <a href="#testimonials" class="block hover:text-skybrand-400">รีวิวจากผู้ใช้งาน</a>
+          <a href="#assistant" class="block hover:text-skybrand-400">ผู้ช่วยวิเคราะห์ AI</a>
+          <a href="#stats" class="block hover:text-skybrand-400">สถิติและผลงาน</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-bold text-white text-sm mb-3">ติดต่อแผนกเทคโนโลยีสารสนเทศ</h4>
+        <div class="space-y-2 text-xs text-slate-400">
+          <div>📍 แผนกเทคโนโลยีสารสนเทศ (IT) อาคาร 7 (ตึกสุดท้าย สีส้ม-เหลือง) วิทยาลัยอาชีวศึกษาปัตตานี</div>
+          <div>🕐 จันทร์ - ศุกร์ 08:30 - 16:30 น.</div>
+          <div>✉️ itservice@pattani-vc.ac.th</div>
+          <div class="pt-1">
+            <a href="./admin.html" style="display:inline-block;margin-top:8px;padding:6px 12px;background-color:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;font-size:13px;text-decoration:none;">
+              🔒 สำหรับเจ้าหน้าที่ / Admin
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 text-center text-xs text-slate-500">
+      © 2026 แผนกวิชาเทคโนโลยีสารสนเทศ วิทยาลัยอาชีวศึกษาปัตตานี
+    </div>
+  </footer>
+
+  <!-- ==================== REPAIR MODAL (2 TABS, MAX-W-3XL) ==================== -->
+  <div id="repairModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 bg-gradient-to-r from-brand-700 to-skybrand-500 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg">แบบฟอร์มแจ้งซ่อม & จองคิวออนไลน์</h3>
+          <p class="text-xs text-blue-100">แผนกวิชาเทคโนโลยีสารสนเทศ วิทยาลัยอาชีวศึกษาปัตตานี</p>
+        </div>
+        <button onclick="closeRepairModal()" class="p-1.5 rounded-full hover:bg-white/20">✕</button>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div id="repairTabBar" class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 shrink-0 text-xs sm:text-sm font-semibold">
+        <button id="repairTabBtn1" type="button" onclick="switchRepairTab(1)" class="py-3 px-4 border-b-2 border-brand-600 text-brand-700 bg-white transition flex items-center justify-center gap-1.5">
+          <span>📝 1. ข้อมูลแจ้งซ่อม (จำเป็น)</span>
+        </button>
+        <button id="repairTabBtn2" type="button" onclick="switchRepairTab(2)" class="py-3 px-4 border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/70 transition flex items-center justify-center gap-1.5 flex-wrap">
+          <span>📷 2. แนบรูปภาพอาการเสีย (ไม่บังคับ)</span>
+          <span id="repPhotoTabBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">(แนบแล้ว 1 รูป)</span>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto">
+        <div id="repairSuccessBox" class="hidden text-center py-6 space-y-4"></div>
+        <form id="repairForm" novalidate class="text-xs sm:text-sm">
+          <!-- ==================== TAB 1: ข้อมูลแจ้งซ่อม ==================== -->
+          <div id="repairTab1" class="space-y-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-2">1. เลือกประเภทอุปกรณ์ที่ต้องการซ่อม</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="deviceRadioGroup">
+                <label class="cursor-pointer"><input type="radio" name="deviceType" value="notebook" checked class="sr-only peer" /><div class="p-2.5 rounded-xl border text-center peer-checked:bg-brand-50 peer-checked:border-brand-500 peer-checked:text-brand-700 peer-checked:font-bold">💻 โน้ตบุ๊ก</div></label>
+                <label class="cursor-pointer"><input type="radio" name="deviceType" value="pc" class="sr-only peer" /><div class="p-2.5 rounded-xl border text-center peer-checked:bg-brand-50 peer-checked:border-brand-500 peer-checked:text-brand-700 peer-checked:font-bold">🖥️ คอมฯ ตั้งโต๊ะ</div></label>
+                <label class="cursor-pointer"><input type="radio" name="deviceType" value="printer" class="sr-only peer" /><div class="p-2.5 rounded-xl border text-center peer-checked:bg-brand-50 peer-checked:border-brand-500 peer-checked:text-brand-700 peer-checked:font-bold">🖨️ เครื่องพิมพ์</div></label>
+                <label class="cursor-pointer"><input type="radio" name="deviceType" value="projector" class="sr-only peer" /><div class="p-2.5 rounded-xl border text-center peer-checked:bg-brand-50 peer-checked:border-brand-500 peer-checked:text-brand-700 peer-checked:font-bold">📽️ โปรเจคเตอร์</div></label>
+              </div>
+            </div>
+
+            <!-- Row 1: ชื่อ & นามสกุล -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">ชื่อ</label>
+                <input id="repFirstName" type="text" required placeholder="เช่น นูรฮูดา" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">นามสกุล</label>
+                <input id="repLastName" type="text" required placeholder="เช่น สะมะแอ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+            </div>
+
+            <!-- Row 2: ระดับชั้น & แผนกวิชา (Cascading) -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-5">
+                <label class="block font-semibold text-slate-700 mb-1">ระดับชั้น</label>
+                <select id="repEduLevel" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+              </div>
+              <div class="sm:col-span-7">
+                <label class="block font-semibold text-slate-700 mb-1">แผนกวิชา / หน่วยงาน</label>
+                <select id="repDepartment" required disabled class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400">
+                  <option value="">กรุณาเลือกระดับชั้นก่อน</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Row 3: ยี่ห้อ / รุ่นอุปกรณ์ (ไม่บังคับ) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="repDeviceModel" class="block font-semibold text-slate-700 mb-1">ยี่ห้อ / รุ่นอุปกรณ์ (ไม่บังคับ หากไม่ทราบ)</label>
+                <input id="repDeviceModel" type="text" list="deviceModelsList" placeholder="เช่น Lenovo ThinkPad, ASUS TUF" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <datalist id="deviceModelsList"></datalist>
+              </div>
+              <div>
+                <label for="repContactLine" class="block font-semibold text-slate-700 mb-1">LINE ID หรือ เบอร์โทร (สำหรับแจ้งเตือนรับเครื่อง)</label>
+                <input id="repContactLine" type="text" placeholder="เช่น @lineid หรือ 08x-xxx-xxxx (ไม่บังคับ)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">2. ระบุอาการเสียโดยละเอียด</label>
+              <textarea id="repSymptom" rows="3" required placeholder="เช่น เปิดไม่ติด พัดลมไม่หมุน จอฟ้า..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">วันที่สะดวกส่งเครื่อง</label>
+                <input id="repDate" type="text" required readonly placeholder="เลือกวันที่สะดวกส่งเครื่อง..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">รอบเวลา</label>
+                <select id="repTime" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <option value="08:30">08:30 - 09:30 น.</option>
+                  <option value="09:30" selected>09:30 - 10:30 น. (แนะนำ)</option>
+                  <option value="11:00">11:00 - 12:00 น.</option>
+                  <option value="13:30">13:30 - 14:30 น.</option>
+                  <option value="15:00">15:00 - 16:30 น.</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 cursor-pointer text-xs">
+              <input id="repUrgent" type="checkbox" class="w-4 h-4 accent-amber-600" />
+              <span class="font-medium">งานเร่งด่วน (จำเป็นต้องใช้ในการเรียนการสอนหรือสอบในวันพรุ่งนี้)</span>
+            </label>
+
+            <div id="repairErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-medium"></div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-2.5 pt-1">
+              <button type="button" onclick="switchRepairTab(2)" class="w-full sm:w-auto px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs whitespace-nowrap transition">📷 แนบรูปภาพอาการเสีย</button>
+              <button id="repairSubmitBtn" type="submit" class="repairSubmitBtn w-full flex-1 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-sm shadow transition">ยืนยันการแจ้งซ่อมและจองคิว →</button>
+            </div>
+          </div>
+
+          <!-- ==================== TAB 2: แนบรูปภาพอาการเสีย ==================== -->
+          <div id="repairTab2" class="hidden space-y-4">
+            <input id="repPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/*" class="hidden" />
+
+            <div id="repDropZone" class="relative h-64 w-full rounded-2xl border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50/80 hover:bg-brand-50/30 transition flex flex-col items-center justify-center p-4 cursor-pointer text-center">
+              <!-- Empty State -->
+              <div id="repPhotoEmpty" class="space-y-2 pointer-events-none">
+                <div class="w-16 h-16 rounded-2xl bg-brand-100/80 text-brand-600 flex items-center justify-center mx-auto text-3xl">📷</div>
+                <div class="font-bold text-slate-700 text-sm sm:text-base">คลิกเพื่อเลือกรูปภาพ หรือลากไฟล์รูปภาพมาวางที่นี่</div>
+                <p class="text-xs text-slate-500 max-w-md mx-auto">รองรับไฟล์ JPG, PNG ขนาดไม่เกิน 5MB (ไม่บังคับ หากไม่มีรูปสามารถกดยืนยันแจ้งซ่อมได้ทันที)</p>
+              </div>
+
+              <!-- Preview State -->
+              <div id="repPhotoPreviewBox" class="hidden w-full h-full flex flex-col items-center justify-center gap-2">
+                <img id="repPhotoPreviewImg" src="" alt="ตัวอย่างรูปอาการเสีย" class="max-h-40 max-w-full object-contain rounded-xl border border-slate-200 bg-white shadow-sm" />
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <span id="repPhotoFileName" class="text-xs font-medium text-slate-600 max-w-[240px] truncate"></span>
+                  <button type="button" onclick="clearRepairPhoto(event)" class="px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold transition">❌ ลบรูปภาพ / เปลี่ยนรูปใหม่</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="repairPhotoError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-medium"></div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-2.5 pt-1">
+              <button type="button" onclick="switchRepairTab(1)" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm whitespace-nowrap transition">← กลับไปหน้าข้อมูล</button>
+              <button type="submit" class="repairSubmitBtn w-full flex-1 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-sm shadow transition">ยืนยันการแจ้งซ่อมและจองคิว →</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TRACKING MODAL ==================== -->
+  <div id="trackingModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">🔍 ติดตามสถานะงานซ่อมแบบเรียลไทม์</h3>
+        <button onclick="closeTrackingModal()" class="p-1.5 rounded-full hover:bg-white/20">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4">
+        <form id="trackingForm" class="flex gap-2">
+          <input id="trackingInput" type="text" placeholder="ระบุรหัสคิว เช่น #JOB-4092 หรือชื่อผู้แจ้งซ่อม..." class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs sm:text-sm font-bold">ค้นหา</button>
+        </form>
+        <div id="trackingResult" class="text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== REVIEW MODAL (MOBILE-FRIENDLY) ==================== -->
+  <div id="reviewModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
+      <div class="px-6 py-4 bg-gradient-to-r from-brand-700 to-skybrand-500 text-white flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-base">✍️ เขียนรีวิวการให้บริการ</h3>
+        <button type="button" onclick="closeReviewModal()" class="p-2 rounded-full hover:bg-white/20 touch-manipulation">✕</button>
+      </div>
+      <form id="reviewForm" class="p-6 pb-10 sm:pb-6 overflow-y-auto space-y-4 text-xs touch-manipulation">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล ผู้รีวิว</label>
+          <input id="revName" type="text" required placeholder="เช่น อ.นูรฮูดา สะมะแอ" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-5">
+            <label class="block font-semibold text-slate-700 mb-1">ระดับชั้น / สถานะ</label>
+            <select id="revEduLevel" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200"></select>
+          </div>
+          <div class="sm:col-span-7">
+            <label class="block font-semibold text-slate-700 mb-1">แผนกวิชา / หน่วยงาน</label>
+            <select id="revDepartment" required disabled class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-400">
+              <option value="">กรุณาเลือกระดับชั้นก่อน</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">อุปกรณ์ที่นำมาซ่อม</label>
+          <input id="revDevice" type="text" required placeholder="เช่น โน้ตบุ๊ก, เครื่องพิมพ์, โปรเจคเตอร์" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">คะแนนความพึงพอใจ (1 - 5 ดาว)</label>
+          <select id="revRating" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+            <option value="5">⭐⭐⭐⭐⭐ (5 ดาว - ดีเยี่ยม)</option>
+            <option value="4">⭐⭐⭐⭐ (4 ดาว - ดี)</option>
+            <option value="3">⭐⭐⭐ (3 ดาว - ปานกลาง)</option>
+            <option value="2">⭐⭐ (2 ดาว - ควรปรับปรุง)</option>
+            <option value="1">⭐ (1 ดาว - ต้องแก้ไขด่วน)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">ข้อความรีวิว</label>
+          <textarea id="revComment" rows="3" required placeholder="เล่าประสบการณ์การให้บริการของทีมช่าง..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200"></textarea>
+        </div>
+        <div id="reviewAlertBox" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+        <button id="reviewSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-sm">ส่งรีวิวการให้บริการ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING PENDING LINE SCAN BADGE & MODAL ==================== -->
+  <button id="pendingLineScanBtn" type="button" onclick="openPendingLineScanModal()" class="hidden fixed bottom-5 right-4 z-40 flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xl border-2 border-white transition">
+    <span class="relative flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-extrabold text-white">1</span>
+    <span id="pendingLineScanText">🔔 ยังไม่ได้สแกนเชื่อม LINE (กดเพื่อสแกนย้อนหลัง)</span>
+  </button>
+
+  <div id="pendingLineScanModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-emerald-600 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">📲 สแกนเชื่อม LINE ย้อนหลัง</h3>
+        <button type="button" onclick="closePendingLineScanModal()" class="p-1.5 rounded-full hover:bg-white/20">✕</button>
+      </div>
+      <div id="pendingLineScanBody" class="p-5 space-y-3 text-center"></div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Dependencies & Build
+node_modules/
+.next/
+out/
+
+# Local Environment & Secrets
+.env
+.env.local
+.env.*.local
+data/itfix-db.json
+email&pass/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
